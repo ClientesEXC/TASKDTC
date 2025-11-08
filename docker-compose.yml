@@ -1,0 +1,86 @@
+services:
+  # Base de datos PostgreSQL
+  database:
+    image: postgres:15-alpine
+    container_name: auth_database
+    restart: always
+    environment:
+      POSTGRES_DB: auth_db
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin123
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - auth_network
+    healthcheck:
+      # Opción 1: sin shell
+      # test: ["CMD", "pg_isready", "-U", "admin", "-d", "auth_db"]
+      # Opción 2: con shell (suele dar mejores mensajes):
+      test: ["CMD-SHELL", "pg_isready -U admin -d auth_db || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # Backend API (Node.js + Express/Nest)
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: auth_backend
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      DB_HOST: database
+      DB_PORT: 5432
+      DB_NAME: auth_db
+      DB_USER: admin
+      DB_PASSWORD: admin123
+      JWT_SECRET: your-super-secret-jwt-key-change-in-production
+      PORT: 3000
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      - auth_network
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 30s
+
+  # Frontend (React servido por Nginx)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: auth_frontend
+    restart: always
+    ports:
+      - "80:80"
+    depends_on:
+      backend:
+        condition: service_started
+    networks:
+      - auth_network
+    # Nota: si haces 'npm run build' y sirves con Nginx, esta variable
+    # solo afecta en build time (no en runtime con Nginx).
+    # Considera inyectarla en el build o usar un entrypoint que reescriba config.
+    environment:
+      REACT_APP_API_URL: http://localhost:3000
+
+volumes:
+  postgres_data:
+
+networks:
+  auth_network:
+    driver: bridge
