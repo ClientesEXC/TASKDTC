@@ -147,4 +147,73 @@ export const userService = {
     },
 };
 
+// ==========================================
+// TASK
+// ==========================================
+
+
+export const taskService = {
+    getAll: (filters) => api.get('/tasks', { params: filters }),
+    getById: (id) => api.get(`/tasks/${id}`),
+    create: (data) => api.post('/tasks', data),
+    update: (id, data) => api.put(`/tasks/${id}`, data),
+    move: (id, sectionId) => api.patch(`/tasks/${id}/move`, { section_id: sectionId }),
+    complete: (id) => api.patch(`/tasks/${id}/complete`),
+    archive: (id) => api.patch(`/tasks/${id}/archive`),
+    delete: (id) => api.delete(`/tasks/${id}`),
+    getSummary: () => api.get('/tasks/summary'),
+    getArchived: () => api.get('/tasks/archived'),
+    getCalendar: (startDate, endDate) => api.get('/tasks/calendar', { params: { start_date: startDate, end_date: endDate } }),
+
+    // Pagos
+    getPayments: (taskId) => api.get(`/tasks/${taskId}/payments`),
+    addPayment: (taskId, data) => api.post(`/tasks/${taskId}/payments`, data),
+
+    // Comentarios
+    getComments: (taskId) => api.get(`/tasks/${taskId}/comments`),
+    addComment: (taskId, comment) => api.post(`/tasks/${taskId}/comments`, { comment }),
+
+    // Subtareas
+    getSubtasks: (taskId) => api.get(`/tasks/${taskId}/subtasks`),
+    addSubtask: (taskId, data) => api.post(`/tasks/${taskId}/subtasks`, data),
+    updateSubtask: (subtaskId, data) => api.put(`/tasks/subtasks/${subtaskId}`, data),
+    deleteSubtask: (subtaskId) => api.delete(`/tasks/subtasks/${subtaskId}`),
+};
+
+export const sectionService = {
+    getAll: () => api.get('/sections'),
+    create: (data) => api.post('/sections', data),
+    update: (id, data) => api.put(`/sections/${id}`, data),
+    delete: (id) => api.delete(`/sections/${id}`),
+    reorder: (sections) => api.post('/sections/reorder', { sections }),
+};
+
+export const tagService = {
+    getAll: () => api.get('/tags'),
+    create: (data) => api.post('/tags', data),
+    update: (id, data) => api.put(`/tags/${id}`, data),
+    delete: (id) => api.delete(`/tags/${id}`),
+    getStats: () => api.get('/tags/stats'),
+};
+
+export const notificationService = {
+    getMy: () => api.get('/notifications'),
+    getUnread: () => api.get('/notifications/unread'),
+    markAsRead: (id) => api.patch(`/notifications/${id}/read`),
+    markAllAsRead: () => api.patch('/notifications/read-all'),
+};
+
+export const dashboardService = {
+    getSummary: () => api.get('/dashboard/summary'),
+    getBySection: () => api.get('/dashboard/sections'),
+    getUrgent: () => api.get('/dashboard/urgent'),
+    getStatsByPeriod: (period, startDate, endDate) => api.get('/dashboard/stats', { params: { period, start_date: startDate, end_date: endDate } }),
+    getRevenue: (startDate, endDate) => api.get('/dashboard/revenue', { params: { start_date: startDate, end_date: endDate } }),
+    getTagStats: () => api.get('/dashboard/tags'),
+    getTopClients: (limit) => api.get('/dashboard/clients', { params: { limit } }),
+    getUserPerformance: (startDate, endDate) => api.get('/dashboard/performance', { params: { start_date: startDate, end_date: endDate } }),
+    getActivityLog: (limit, userId) => api.get('/dashboard/activity', { params: { limit, user_id: userId } }),
+};
+
+
 export default api;

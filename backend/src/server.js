@@ -8,6 +8,12 @@ const rateLimit = require('express-rate-limit');
 const db = require('./config/database');
 const authRoutes = require('./routes/authRoutes');
 const userRoutes = require('./routes/userRoutes');
+// Rutas del sistema de gestión de tareas
+const taskRoutes = require('./routes/taskRoutes');
+const sectionRoutes = require('./routes/sectionRoutes');
+const tagRoutes = require('./routes/tagRoutes');
+const notificationRoutes = require('./routes/notificationRoutes');
+const dashboardRoutes = require('./routes/dashboardRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -76,6 +82,18 @@ app.use('/api/auth', authRoutes);
 // Rutas de usuarios
 app.use('/api/users', userRoutes);
 
+
+// Rutas de tareas
+app.use('/api/tasks', taskRoutes);
+// Rutas de secciones (estados de tareas)
+app.use('/api/sections', sectionRoutes);
+// Rutas de etiquetas
+app.use('/api/tags', tagRoutes);
+// Rutas de notificaciones
+app.use('/api/notifications', notificationRoutes);
+// Rutas de dashboard y estadísticas
+app.use('/api/dashboard', dashboardRoutes);
+
 // Ruta 404
 app.use('*', (req, res) => {
     res.status(404).json({
@@ -83,7 +101,6 @@ app.use('*', (req, res) => {
         message: 'Ruta no encontrada',
     });
 });
-
 // ==========================================
 // MANEJO DE ERRORES GLOBAL
 // ==========================================
