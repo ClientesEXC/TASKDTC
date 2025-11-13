@@ -47,8 +47,7 @@ function Dashboard() {
     };
 
     const handleTasks = () => {
-        // Por ahora mostramos un alert, luego será la página de tareas
-        alert('Página de gestión de tareas en desarrollo.\n\nPor ahora puedes usar los endpoints de la API:\n\nGET /api/tasks - Ver tareas\nPOST /api/tasks - Crear tarea\nGET /api/sections - Ver secciones\n\nURL: http://localhost:3000');
+        navigate('/tasks');
     };
 
     return (
@@ -146,11 +145,10 @@ function Dashboard() {
                     <div className="quick-actions">
                         <h3>⚡ Acciones Rápidas</h3>
                         <p style={{color: '#666', marginBottom: '15px'}}>
-                            El backend del sistema de tareas está 100% funcional.
-                            La interfaz visual está en desarrollo.
+                            Gestiona tus tareas con nuestro tablero Kanban tipo Microsoft Teams.
                         </p>
                         <button onClick={handleTasks} className="btn-primary">
-                            📋 Info del Sistema de Tareas
+                            📋 Ir al Gestor de Tareas
                         </button>
                     </div>
                 </div>

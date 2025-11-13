@@ -135,10 +135,21 @@ $$ LANGUAGE plpgsql;
 
 -- =============================================
 -- INSERTAR USUARIO ADMIN POR DEFECTO
--- Contraseña: Admin123! (debe ser hasheada en la aplicación)
+-- Usuario: usuario123
+-- Contraseña: usuario123
 -- =============================================
--- NOTA: Este usuario debe ser creado desde la aplicación
--- para que la contraseña sea hasheada correctamente
+
+-- Insertar usuario admin por defecto
+INSERT INTO users (username, email, password_hash, role_id, is_active)
+SELECT
+    'usuario123',
+    'admin@sistema.com',
+    '$2b$10$H3jiTkSuLDjMlX7xsZjZdOP/cnjhdmwsT1DmBVXmV0mktRXbkeTLK',
+    (SELECT id FROM roles WHERE name = 'ADMIN'),
+    TRUE
+WHERE NOT EXISTS (
+    SELECT 1 FROM users WHERE username = 'usuario123'
+)
 
 -- Comentario para documentación
 COMMENT ON TABLE users IS 'Tabla principal de usuarios del sistema';
@@ -277,6 +288,53 @@ CREATE TABLE IF NOT EXISTS task_subtasks (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );
+
+-- ==========================================
+-- SISTEMA DE CAMPOS PERSONALIZADOS
+-- ==========================================
+
+-- Tabla de definición de campos personalizados
+CREATE TABLE IF NOT EXISTS custom_fields (
+                                             id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    field_name VARCHAR(100) NOT NULL UNIQUE,
+    field_label VARCHAR(255) NOT NULL,
+    field_type VARCHAR(50) NOT NULL, -- 'text', 'number', 'date', 'textarea', 'select', 'checkbox'
+    field_options TEXT, -- JSON string para opciones de select
+    is_required BOOLEAN DEFAULT FALSE,
+    is_active BOOLEAN DEFAULT TRUE,
+    order_position INTEGER DEFAULT 0,
+    default_value TEXT,
+    placeholder TEXT,
+    help_text TEXT,
+    created_by UUID REFERENCES users(id),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+
+-- Tabla de valores de campos personalizados por tarea
+CREATE TABLE IF NOT EXISTS task_custom_field_values (
+                                                        id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    task_id UUID NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
+    field_id UUID NOT NULL REFERENCES custom_fields(id) ON DELETE CASCADE,
+    field_value TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(task_id, field_id)
+    );
+
+-- Índices para campos personalizados
+CREATE INDEX idx_custom_fields_active ON custom_fields(is_active);
+CREATE INDEX idx_custom_fields_order ON custom_fields(order_position);
+CREATE INDEX idx_task_custom_values_task ON task_custom_field_values(task_id);
+CREATE INDEX idx_task_custom_values_field ON task_custom_field_values(field_id);
+
+-- Trigger para actualizar updated_at en custom_fields
+CREATE TRIGGER update_custom_fields_updated_at BEFORE UPDATE ON custom_fields
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- Trigger para actualizar updated_at en task_custom_field_values
+CREATE TRIGGER update_task_custom_values_updated_at BEFORE UPDATE ON task_custom_field_values
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ==========================================
 -- TABLA DE NOTIFICACIONES
