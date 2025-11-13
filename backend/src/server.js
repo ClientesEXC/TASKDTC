@@ -14,6 +14,7 @@ const sectionRoutes = require('./routes/sectionRoutes');
 const tagRoutes = require('./routes/tagRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
+const customFieldRoutes = require('./routes/customFieldRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -93,6 +94,8 @@ app.use('/api/tags', tagRoutes);
 app.use('/api/notifications', notificationRoutes);
 // Rutas de dashboard y estadísticas
 app.use('/api/dashboard', dashboardRoutes);
+// Rutas de campos personalizados
+app.use('/api/custom-fields', customFieldRoutes);
 
 // Ruta 404
 app.use('*', (req, res) => {

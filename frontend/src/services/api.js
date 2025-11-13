@@ -215,5 +215,17 @@ export const dashboardService = {
     getActivityLog: (limit, userId) => api.get('/dashboard/activity', { params: { limit, user_id: userId } }),
 };
 
+export const customFieldService = {
+    getAll: (activeOnly = false) => api.get('/custom-fields', { params: { active: activeOnly } }),
+    getById: (id) => api.get(`/custom-fields/${id}`),
+    create: (data) => api.post('/custom-fields', data),
+    update: (id, data) => api.put(`/custom-fields/${id}`, data),
+    delete: (id) => api.delete(`/custom-fields/${id}`),
+    reorder: (fields) => api.post('/custom-fields/reorder', { fields }),
+    getTaskFieldValues: (taskId) => api.get(`/custom-fields/task/${taskId}/values`),
+    saveTaskFieldValue: (taskId, fieldId, fieldValue) => api.put(`/custom-fields/task/${taskId}/field/${fieldId}`, { fieldValue }),
+    deleteTaskFieldValue: (taskId, fieldId) => api.delete(`/custom-fields/task/${taskId}/field/${fieldId}`),
+};
+
 
 export default api;

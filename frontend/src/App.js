@@ -8,6 +8,7 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
 import AdminPanel from './pages/AdminPanel';
+import TaskBoard from './pages/TaskBoard';
 
 import './styles/App.css';
 
@@ -40,6 +41,16 @@ function App() {
                             element={
                                 <PrivateRoute adminOnly={true}>
                                     <AdminPanel />
+                                </PrivateRoute>
+                            }
+                        />
+
+                        {/* Ruta de tareas */}
+                        <Route
+                            path="/tasks"
+                            element={
+                                <PrivateRoute>
+                                    <TaskBoard />
                                 </PrivateRoute>
                             }
                         />
